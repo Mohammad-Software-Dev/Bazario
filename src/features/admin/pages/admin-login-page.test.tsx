@@ -15,6 +15,12 @@ const api = vi.hoisted(() => ({
 
 vi.mock('@/features/admin/api/admin-api', () => api)
 
+vi.mock('@/features/admin/hooks/use-staff-chat-realtime', () => ({
+  useStaffUnreadRealtime: () => {},
+  useStaffConversationRealtime: () => {},
+  disconnectStaffRealtime: () => {},
+}))
+
 const session = {
   token: 'staff-token',
   user: { id: 1, name: 'Admin', email: 'admin@example.com', phone: null, age: null },

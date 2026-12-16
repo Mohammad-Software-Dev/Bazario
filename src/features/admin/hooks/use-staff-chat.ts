@@ -10,11 +10,11 @@ import {
   startStaffConversation,
 } from '@/features/admin/api/staff-chat-api'
 
-// The marketplace chat receives messages live over Pusher, which is bound to
-// the marketplace token. The staff chat polls instead.
-const UNREAD_POLL_MS = 15_000
-const CONVERSATIONS_POLL_MS = 10_000
-const MESSAGES_POLL_MS = 5_000
+// Updates arrive live over Pusher (use-staff-chat-realtime). Polling stays
+// as a slow fallback for when the realtime connection is unavailable.
+const UNREAD_POLL_MS = 60_000
+const CONVERSATIONS_POLL_MS = 60_000
+const MESSAGES_POLL_MS = 30_000
 
 export function useStaffMembersQuery() {
   return useQuery({

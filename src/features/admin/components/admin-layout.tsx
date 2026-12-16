@@ -7,6 +7,7 @@ import { AdminAvatar } from '@/features/admin/components/admin-avatar'
 import { useAdminLogoutMutation } from '@/features/admin/hooks/use-admin-auth'
 import { useAdminProfileQuery } from '@/features/admin/hooks/use-admin-profile'
 import { useStaffUnreadCountQuery } from '@/features/admin/hooks/use-staff-chat'
+import { useStaffUnreadRealtime } from '@/features/admin/hooks/use-staff-chat-realtime'
 import { useAdminSessionStore } from '@/features/admin/lib/admin-session'
 import { StaffAreaContext, staffAreas, useStaffArea, type StaffArea } from '@/features/admin/lib/staff-area'
 import type { AppLanguage } from '@/lib/i18n/types'
@@ -52,6 +53,7 @@ function StaffAreaShell() {
   // The login response has no logo URL, so the header reads it from the profile.
   const profileQuery = useAdminProfileQuery(hasAreaRole)
   const unreadCount = useStaffUnreadCountQuery(hasAreaRole).data ?? 0
+  useStaffUnreadRealtime(hasAreaRole && session ? session.user.id : null)
 
   if (!session || !hasAreaRole) {
     // After a deliberate logout the mutation sends the user back to the

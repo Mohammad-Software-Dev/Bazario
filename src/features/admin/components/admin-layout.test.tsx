@@ -21,6 +21,12 @@ vi.mock('@/features/admin/api/staff-chat-api', () => ({
   getStaffUnreadCount: () => getStaffUnreadCountMock(),
 }))
 
+vi.mock('@/features/admin/hooks/use-staff-chat-realtime', () => ({
+  useStaffUnreadRealtime: () => {},
+  useStaffConversationRealtime: () => {},
+  disconnectStaffRealtime: () => {},
+}))
+
 function renderAdminArea(initialEntry = '/admin') {
   return renderWithProviders(
     <Routes>

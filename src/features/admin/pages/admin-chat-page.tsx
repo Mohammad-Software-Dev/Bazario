@@ -13,6 +13,7 @@ import {
   useStaffMembersQuery,
   useStartStaffConversationMutation,
 } from '@/features/admin/hooks/use-staff-chat'
+import { useStaffConversationRealtime } from '@/features/admin/hooks/use-staff-chat-realtime'
 import { useAdminSessionStore } from '@/features/admin/lib/admin-session'
 import { useStaffArea } from '@/features/admin/lib/staff-area'
 import { ChatConversationList } from '@/features/chat/components/chat-conversation-list'
@@ -100,6 +101,7 @@ export function AdminChatPage() {
   const conversations = conversationsQuery.data ?? []
   const activeConversation = conversations.find((conversation) => conversation.id === activeConversationId) ?? null
   const activeUnreadCount = activeConversation?.unread_count ?? 0
+  useStaffConversationRealtime(conversations.map((conversation) => conversation.id))
 
   // Opening a conversation, or receiving a message while it is open, marks
   // it read so the header badge clears.

@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 
 import { adminLogin, adminLogout, verifyStaffLogin } from '@/features/admin/api/admin-api'
+import { disconnectStaffRealtime } from '@/features/admin/hooks/use-staff-chat-realtime'
 import { useAdminSessionStore } from '@/features/admin/lib/admin-session'
 import { staffAreas, type StaffArea } from '@/features/admin/lib/staff-area'
 import type { LoginPayload, LoginResult } from '@/features/auth/types/auth.types'
@@ -66,6 +67,7 @@ export function useAdminLogoutMutation() {
       navigate('/', { replace: true })
       openLoginDialog()
       clearSession()
+      disconnectStaffRealtime()
       queryClient.removeQueries({ queryKey: ['admin'] })
     },
   })

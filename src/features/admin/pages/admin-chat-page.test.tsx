@@ -27,6 +27,12 @@ vi.mock('@/features/admin/api/staff-chat-api', () => ({
   markStaffConversationRead: (id: number) => api.markStaffConversationRead(id),
 }))
 
+vi.mock('@/features/admin/hooks/use-staff-chat-realtime', () => ({
+  useStaffUnreadRealtime: () => {},
+  useStaffConversationRealtime: () => {},
+  disconnectStaffRealtime: () => {},
+}))
+
 const conversation: ChatConversationListItem = {
   id: 7,
   type: 'direct',
