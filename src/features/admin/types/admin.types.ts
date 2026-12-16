@@ -131,6 +131,7 @@ export interface MoneyByCurrency {
 }
 
 export interface AdminStats {
+  open_reports: number
   users: { total: number; new_last_7_days: number; new_last_30_days: number; suspended: number }
   orders: { paid_total: number; paid_last_30_days: number }
   revenue: MoneyByCurrency[]
@@ -237,6 +238,40 @@ export interface AuditLogEntry {
   ip: string | null
   created_at: string
   user: { id: number; name: string; email: string } | null
+}
+
+export interface ModerationTarget {
+  type: 'product' | 'service' | 'user' | null
+  id: number
+  title: string | null
+  subtitle: string | null
+  state: 'visible' | 'hidden' | 'active' | 'suspended'
+}
+
+export interface AdminReview {
+  id: number
+  rating: number
+  comment: string | null
+  author: { id: number; name: string; email: string } | null
+  item: ModerationTarget | null
+  hidden_at: string | null
+  hidden_reason: string | null
+  created_at: string
+}
+
+export type ReportStatus = 'open' | 'resolved' | 'dismissed'
+
+export interface AdminReport {
+  id: number
+  reason: string
+  details: string | null
+  status: ReportStatus
+  reporter: { id: number; name: string; email: string } | null
+  target: ModerationTarget | null
+  handler: string | null
+  handled_at: string | null
+  resolution_note: string | null
+  created_at: string
 }
 
 export interface WebhookEvent {

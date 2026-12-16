@@ -92,6 +92,7 @@ function PlatformMetrics() {
 export function AdminDashboardPage() {
   const { t } = useTranslation()
   const { basePath } = useStaffArea()
+  const statsQuery = useAdminStatsQuery()
   const upgradeRequestsQuery = useAdminUpgradeRequestsQuery()
   const listingsQuery = useAdminPendingListingsQuery()
   const adsQuery = useAdminPendingAdsQuery()
@@ -112,6 +113,12 @@ export function AdminDashboardPage() {
 
       <h2 className="mb-3 font-heading text-lg font-semibold text-foreground">{t('admin.dashboard.waiting')}</h2>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard
+          label={t('admin.dashboard.openReports')}
+          value={statsQuery.data?.open_reports}
+          to={`${basePath}/reports`}
+          isLoading={statsQuery.isLoading}
+        />
         <StatCard
           label={t('admin.dashboard.pendingUpgradeRequests')}
           value={upgradeRequestCount}

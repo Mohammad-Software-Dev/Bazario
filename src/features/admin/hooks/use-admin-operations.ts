@@ -11,12 +11,16 @@ import {
   getAdminCatalog,
   getAdminCategories,
   getAdminOrders,
+  getAdminReports,
+  getAdminReviews,
   getAdminShops,
   getAdminStats,
   getAuditLog,
   getWebhookEvents,
   hideCatalogItem,
   refundOrderItem,
+  resolveAdminReport,
+  setReviewHidden,
   suspendAdminUser,
   unhideCatalogItem,
   unsuspendAdminUser,
@@ -24,7 +28,7 @@ import {
   type CatalogFilters,
   type ShopFilters,
 } from '@/features/admin/api/admin-operations-api'
-import type { CatalogType, CategoryFormValues, ShopType } from '@/features/admin/types/admin.types'
+import type { CatalogType, CategoryFormValues, ReportStatus, ShopType } from '@/features/admin/types/admin.types'
 
 // Shared by every paginated list: the current page stays on screen while the
 // next page or filter loads.
@@ -43,6 +47,7 @@ export function useSuspendUserMutation() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
       queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'reports'] })
     },
   })
 }
@@ -106,6 +111,7 @@ export function useCatalogVisibilityMutation() {
       hide ? hideCatalogItem(type, itemId, reason ?? '') : unhideCatalogItem(type, itemId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'catalog'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'reports'] })
     },
   })
 }
@@ -156,6 +162,39 @@ export function useEndAdMutation() {
     mutationFn: (adId: number) => endActiveAd(adId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'ads', 'active'] })
+    },
+  })
+}
+
+export function useAdminReviewsQuery(filters: { visibility: 'visible' | 'hidden' | ''; page: number }) {
+  return useQuery({ queryKey: ['admin', 'reviews', filters], queryFn: () => getAdminReviews(filters), ...keepPrevious })
+}
+
+export function useReviewVisibilityMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ reviewId, hide, reason }: { reviewId: number; hide: boolean; reason?: string }) =>
+      setReviewHidden(reviewId, hide, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'reviews'] })
+    },
+  })
+}
+
+export function useAdminReportsQuery(filters: { status: ReportStatus; page: number }) {
+  return useQuery({ queryKey: ['admin', 'reports', filters], queryFn: () => getAdminReports(filters), ...keepPrevious })
+}
+
+export function useResolveReportMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ reportId, status, note }: { reportId: number; status: 'resolved' | 'dismissed'; note: string }) =>
+      resolveAdminReport(reportId, status, note),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'reports'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] })
     },
   })
 }

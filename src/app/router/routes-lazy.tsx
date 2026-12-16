@@ -145,6 +145,10 @@ export const lazyRoutes: RouteObject[] = [
         ...lazyProtectedPage(() => import('@/features/orders/pages/orders-page'), 'OrdersPage'),
       },
       {
+        path: 'account/favorites',
+        ...lazyProtectedPage(() => import('@/features/engagement/pages/favorites-page'), 'FavoritesPage'),
+      },
+      {
         path: 'account/orders/:orderId',
         ...lazyProtectedPage(() => import('@/features/orders/pages/order-details-page'), 'OrderDetailsPage'),
       },

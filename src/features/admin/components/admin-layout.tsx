@@ -21,6 +21,8 @@ const navigationItems = [
   { path: '/shops', labelKey: 'admin.nav.shops', end: false },
   { path: '/catalog', labelKey: 'admin.nav.catalog', end: false },
   { path: '/categories', labelKey: 'admin.nav.categories', end: false },
+  { path: '/reports', labelKey: 'admin.nav.reports', end: false },
+  { path: '/reviews', labelKey: 'admin.nav.reviews', end: false },
   { path: '/announcements', labelKey: 'admin.nav.announcements', end: false },
   { path: '/ads', labelKey: 'admin.nav.ads', end: false },
   { path: '/orders', labelKey: 'admin.nav.orders', end: false },

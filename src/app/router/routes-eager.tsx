@@ -19,6 +19,7 @@ import { CartPage } from '@/features/cart/pages/cart-page'
 import { ChatPage } from '@/features/chat/pages/chat-page'
 import { ConnectAccountPage } from '@/features/connect/pages/connect-account-page'
 import { EarningsPage } from '@/features/earnings/pages/earnings-page'
+import { FavoritesPage } from '@/features/engagement/pages/favorites-page'
 import { HomePage } from '@/features/home/pages/home-page'
 import { NotFoundPage } from '@/features/home/pages/not-found-page'
 import { BookingReschedulePage } from '@/features/orders/pages/booking-reschedule-page'
@@ -131,6 +132,14 @@ export const eagerRoutes: RouteObject[] = [
         element: (
           <ProtectedRoute>
             <OrdersPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'account/favorites',
+        element: (
+          <ProtectedRoute>
+            <FavoritesPage />
           </ProtectedRoute>
         ),
       },

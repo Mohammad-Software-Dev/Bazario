@@ -461,6 +461,10 @@ export function AccountPage() {
                     to="/account/orders"
                   />
                   <ActionLinkRow
+                    title={t('engagement.favoritesTitle')}
+                    to="/account/favorites"
+                  />
+                  <ActionLinkRow
                     title={t('account.trackServiceBookings')}
                     to="/account/bookings"
                   />

@@ -1,6 +1,9 @@
 import type { ApiSuccessResponse } from '@/lib/api/api-error'
 import { httpClient } from '@/lib/api/http-client'
 
+import { catalogSearchParams } from '@/features/engagement/lib/catalog-search'
+import type { CatalogSearch } from '@/features/engagement/types/engagement.types'
+
 import { productEndpoints } from '@/features/products/api/product-endpoints'
 import type { ProductFormValues } from '@/features/products/schemas/product-form-schema'
 import type {
@@ -12,6 +15,7 @@ import type {
 
 interface GetProductsParams {
   categoryId?: number
+  search?: CatalogSearch
   page?: number
   perPage?: number
 }
@@ -45,6 +49,7 @@ function buildProductFormData(payload: ProductFormValues, methodOverride?: 'PUT'
 export async function getProducts(params: GetProductsParams = {}) {
   const response = await httpClient.get<ApiSuccessResponse<ProductsResult>>(productEndpoints.list, {
     params: {
+      ...(params.search ? catalogSearchParams(params.search) : {}),
       category_id: params.categoryId,
       page: params.page,
       per_page: params.perPage,

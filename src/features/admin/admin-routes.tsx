@@ -11,6 +11,7 @@ import { AdminDashboardPage } from '@/features/admin/pages/admin-dashboard-page'
 import { AdminListingsPage } from '@/features/admin/pages/admin-listings-page'
 import { AdminOrdersPage } from '@/features/admin/pages/admin-orders-page'
 import { AdminLoginPage } from '@/features/admin/pages/admin-login-page'
+import { AdminReportsPage, AdminReviewsPage } from '@/features/admin/pages/admin-moderation-pages'
 import { AdminPayoutsPage } from '@/features/admin/pages/admin-payouts-page'
 import { AdminProfilePage } from '@/features/admin/pages/admin-profile-page'
 import { AdminSettingsPage } from '@/features/admin/pages/admin-settings-page'
@@ -34,6 +35,8 @@ function createStaffRoutes(area: StaffArea): RouteObject[] {
         { path: 'shops', element: <AdminShopsPage /> },
         { path: 'catalog', element: <AdminCatalogPage /> },
         { path: 'categories', element: <AdminCategoriesPage /> },
+        { path: 'reports', element: <AdminReportsPage /> },
+        { path: 'reviews', element: <AdminReviewsPage /> },
         { path: 'orders', element: <AdminOrdersPage /> },
         { path: 'bookings', element: <AdminBookingsPage /> },
         { path: 'announcements', element: <AdminListingsPage /> },

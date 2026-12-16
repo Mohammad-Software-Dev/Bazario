@@ -7,6 +7,7 @@ import { StaffAreaContext, staffAreas, type StaffArea } from '@/features/admin/l
 import { AdminBookingsPage } from '@/features/admin/pages/admin-bookings-page'
 import { AdminCatalogPage } from '@/features/admin/pages/admin-catalog-page'
 import { AdminCategoriesPage } from '@/features/admin/pages/admin-categories-page'
+import { AdminReportsPage } from '@/features/admin/pages/admin-moderation-pages'
 import { AdminOrdersPage } from '@/features/admin/pages/admin-orders-page'
 import { AdminShopsPage } from '@/features/admin/pages/admin-shops-page'
 import { renderWithProviders } from '@/test/render-with-providers'
@@ -26,6 +27,10 @@ const api = vi.hoisted(() => ({
   cancelAdminBooking: vi.fn(),
   getAdminOrders: vi.fn(),
   refundOrderItem: vi.fn(),
+  getAdminReports: vi.fn(),
+  resolveAdminReport: vi.fn(),
+  suspendAdminUser: vi.fn(),
+  unsuspendAdminUser: vi.fn(),
 }))
 
 vi.mock('@/features/admin/api/admin-operations-api', () => api)
@@ -206,5 +211,39 @@ describe('admin operations pages', () => {
 
     await waitFor(() => expect(api.refundOrderItem).toHaveBeenCalledWith(4, 9, 'Arrived broken'))
     expect(await screen.findByText(/is being refunded/)).toBeInTheDocument()
+  })
+
+  it('hides a reported product and resolves the report', async () => {
+    const user = userEvent.setup()
+    api.getAdminReports.mockResolvedValue(
+      page([
+        {
+          id: 21,
+          reason: 'counterfeit',
+          details: 'Fake logo',
+          status: 'open',
+          reporter: { id: 3, name: 'Lina', email: 'lina@example.com' },
+          target: { type: 'product', id: 5, title: 'Fake watch', subtitle: null, state: 'visible' },
+          handler: null,
+          handled_at: null,
+          resolution_note: null,
+          created_at: '2026-12-10T10:00:00Z',
+        },
+      ]),
+    )
+    api.hideCatalogItem.mockResolvedValue(undefined)
+    api.resolveAdminReport.mockResolvedValue(undefined)
+
+    renderInArea(<AdminReportsPage />, 'moderator')
+
+    await user.click(await screen.findByRole('button', { name: 'Hide item' }))
+    await waitFor(() => expect(api.hideCatalogItem).toHaveBeenCalledWith('product', 5, 'Counterfeit product'))
+
+    await user.click(screen.getByRole('button', { name: 'Resolve' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Reason (optional)'), 'Hidden as fake')
+    await user.click(within(dialog).getByRole('button', { name: 'Resolve' }))
+
+    await waitFor(() => expect(api.resolveAdminReport).toHaveBeenCalledWith(21, 'resolved', 'Hidden as fake'))
   })
 })

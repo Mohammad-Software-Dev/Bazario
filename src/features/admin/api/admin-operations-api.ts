@@ -8,12 +8,15 @@ import type {
   AdminCatalogItem,
   AdminCategory,
   AdminOrder,
+  AdminReport,
+  AdminReview,
   AdminShop,
   AdminStats,
   AdminUserListItem,
   AuditLogEntry,
   CatalogType,
   CategoryFormValues,
+  ReportStatus,
   ShopStatus,
   ShopType,
   WebhookEvent,
@@ -180,6 +183,28 @@ export async function getActiveAds(page: number) {
 
 export async function endActiveAd(adId: number) {
   await adminHttpClient.post(adminEndpoints.endAd(adId))
+}
+
+export async function getAdminReviews(filters: { visibility: 'visible' | 'hidden' | ''; page: number }) {
+  const response = await adminHttpClient.get<Paginated<AdminReview>>(adminEndpoints.reviews, {
+    params: cleanParams({ ...filters }),
+  })
+
+  return response.data.result
+}
+
+export async function setReviewHidden(reviewId: number, hide: boolean, reason = '') {
+  await adminHttpClient.post(adminEndpoints.reviewAction(reviewId, hide ? 'hide' : 'unhide'), hide ? { reason: reason || undefined } : {})
+}
+
+export async function getAdminReports(filters: { status: ReportStatus; page: number }) {
+  const response = await adminHttpClient.get<Paginated<AdminReport>>(adminEndpoints.reports, { params: filters })
+
+  return response.data.result
+}
+
+export async function resolveAdminReport(reportId: number, status: 'resolved' | 'dismissed', note: string) {
+  await adminHttpClient.post(adminEndpoints.resolveReport(reportId), { status, note: note || undefined })
 }
 
 export async function getAuditLog(page: number) {

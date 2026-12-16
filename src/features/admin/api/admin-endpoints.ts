@@ -39,5 +39,9 @@ export const adminEndpoints = {
   activeAds: '/api/admin/ads/active',
   endAd: (adId: number) => `/api/admin/ads/${adId}/end`,
   auditLog: '/api/admin/audit-log',
+  reviews: '/api/admin/reviews',
+  reviewAction: (reviewId: number, action: 'hide' | 'unhide') => `/api/admin/reviews/${reviewId}/${action}`,
+  reports: '/api/admin/reports',
+  resolveReport: (reportId: number) => `/api/admin/reports/${reportId}/resolve`,
   webhookEvents: '/api/admin/webhook-events',
 } as const
