@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom'
 
 import { ProtectedRoute } from '@/app/router/protected-route'
+import { adminRoutes } from '@/features/admin/admin-routes'
 import { AccountPage } from '@/features/account/pages/account-page'
 import { ChangePasswordPage } from '@/features/account/pages/change-password-page'
 import { EditProfilePage } from '@/features/account/pages/edit-profile-page'
@@ -47,6 +48,7 @@ import { ServicesPage } from '@/features/services/pages/services-page'
 import { MainLayout } from '@/layouts/main-layout'
 
 export const eagerRoutes: RouteObject[] = [
+  ...adminRoutes,
   {
     path: '/',
     element: <MainLayout />,

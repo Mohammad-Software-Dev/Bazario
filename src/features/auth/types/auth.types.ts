@@ -1,4 +1,4 @@
-export type Role = 'customer' | 'seller' | 'service_provider' | 'admin'
+export type Role = 'customer' | 'seller' | 'service_provider' | 'admin' | 'moderator'
 
 export interface AvailableUpgrades {
   seller: boolean
