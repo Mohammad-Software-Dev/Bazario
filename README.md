@@ -1,73 +1,43 @@
-# React + TypeScript + Vite
+# Bazario
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React frontend for Bazario, a marketplace for products and services, with a separate dashboard for admins and moderators. It talks to the Laravel API in the `Bazario-back` repository.
 
-Currently, two official plugins are available:
+Built with React 19, TypeScript, Vite, TanStack Query, React Router, Tailwind CSS, and i18next (English, German, Arabic with right-to-left layout).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Setup
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+The app runs at `http://localhost:5173`. Start the backend first (see `Bazario-back/README.md`).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Settings live in `.env`:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+| Setting | Purpose |
+|---|---|
+| `VITE_API_BASE_URL` | Backend URL, for example `http://127.0.0.1:8000` locally |
+| `VITE_PUSHER_KEY`, `VITE_PUSHER_CLUSTER` | Live chat updates |
+| `VITE_ENABLE_ROUTE_LAZY_LOADING` | `true` loads marketplace pages on demand |
+
+`.env` is committed with the production API URL. Point it at your local backend while developing, but do not commit that change.
+
+## Areas
+
+- **Marketplace** (`/`): browse and search products and services, cart and Stripe checkout, bookings, reviews, favorites (`/account/favorites`), reports, chat, and the seller and provider workspaces under `/account`.
+- **Staff dashboard** (`/admin`, `/moderator`): signed in separately from the marketplace, with an emailed code for each sign-in. The login dialog links to both. Pages: overview, users, upgrade requests, shops, products and services, categories, reports, reviews, announcements, ads, orders and refunds, bookings, payouts, team chat, profile. Admins also get settings, the audit log, and Stripe webhooks. The dashboard code loads only when visited.
+
+Feature code lives in `src/features/<feature>/` with `api/`, `hooks/`, `components/`, `pages/`, and `types/`. Texts are in `src/lib/i18n/messages/{en,de,ar}.ts`; add every new key to all three.
+
+## Scripts
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run lint` | ESLint |
+| `npm test` | Unit tests (Vitest) |
+| `npm run build` | Type-check and production build |
+| `npm run test:e2e` | Playwright tests (run `npm run test:e2e:install` once) |
+
+GitHub Actions runs lint, unit tests, and the build on every push and pull request (`.github/workflows/ci.yml`).
