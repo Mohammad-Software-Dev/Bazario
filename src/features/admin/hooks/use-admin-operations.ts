@@ -16,6 +16,7 @@ import {
   getAuditLog,
   getWebhookEvents,
   hideCatalogItem,
+  refundOrderItem,
   suspendAdminUser,
   unhideCatalogItem,
   unsuspendAdminUser,
@@ -111,6 +112,20 @@ export function useCatalogVisibilityMutation() {
 
 export function useAdminOrdersQuery(filters: { status: string; search: string; page: number }) {
   return useQuery({ queryKey: ['admin', 'orders', filters], queryFn: () => getAdminOrders(filters), ...keepPrevious })
+}
+
+export function useRefundOrderItemMutation() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: ({ orderId, itemId, reason }: { orderId: number; itemId: number; reason: string }) =>
+      refundOrderItem(orderId, itemId, reason),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'stats'] })
+      queryClient.invalidateQueries({ queryKey: ['admin', 'payouts'] })
+    },
+  })
 }
 
 export function useAdminBookingsQuery(filters: { status: string; page: number }) {

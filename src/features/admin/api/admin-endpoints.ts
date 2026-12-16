@@ -35,6 +35,7 @@ export const adminEndpoints = {
   orders: '/api/admin/orders',
   bookings: '/api/admin/bookings',
   cancelBooking: (bookingId: number) => `/api/admin/bookings/${bookingId}/cancel`,
+  refundOrderItem: (orderId: number, itemId: number) => `/api/admin/orders/${orderId}/items/${itemId}/refund`,
   activeAds: '/api/admin/ads/active',
   endAd: (adId: number) => `/api/admin/ads/${adId}/end`,
   auditLog: '/api/admin/audit-log',

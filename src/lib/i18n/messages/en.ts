@@ -967,6 +967,11 @@ const en = {
       empty: 'No orders match this filter.',
       reference: 'Order #{{id}}',
       platformFee: 'Platform fee: {{amount}}',
+      refund: 'Refund',
+      refundTitle: 'Refund item',
+      refundDescription: '{{amount}} for "{{name}}" goes back to the buyer through Stripe and is taken out of the seller\'s pending earnings.',
+      refunded: '{{amount}} is being refunded.',
+      paidOutHint: 'Already paid out to the seller; refund through Stripe manually.',
     },
     bookings: {
       title: 'Bookings',

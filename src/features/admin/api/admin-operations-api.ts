@@ -145,6 +145,14 @@ export async function getAdminOrders(filters: { status: string; search: string; 
   return response.data.result
 }
 
+export async function refundOrderItem(orderId: number, itemId: number, reason: string) {
+  const response = await adminHttpClient.post<
+    ApiSuccessResponse<{ order_status: string; refund: { amount: number; currency_iso: string; status: string } }>
+  >(adminEndpoints.refundOrderItem(orderId, itemId), { reason })
+
+  return response.data.result
+}
+
 export async function getAdminBookings(filters: { status: string; page: number }) {
   const response = await adminHttpClient.get<Paginated<AdminBooking>>(adminEndpoints.bookings, {
     params: cleanParams({ ...filters }),

@@ -967,6 +967,11 @@ const de = {
       empty: 'Keine Bestellungen passen zu diesem Filter.',
       reference: 'Bestellung #{{id}}',
       platformFee: 'Plattformgebühr: {{amount}}',
+      refund: 'Erstatten',
+      refundTitle: 'Artikel erstatten',
+      refundDescription: '{{amount}} für „{{name}}“ gehen über Stripe an den Käufer zurück und werden von den offenen Einnahmen des Verkäufers abgezogen.',
+      refunded: '{{amount}} wird erstattet.',
+      paidOutHint: 'Bereits an den Verkäufer ausgezahlt; Erstattung manuell über Stripe.',
     },
     bookings: {
       title: 'Buchungen',

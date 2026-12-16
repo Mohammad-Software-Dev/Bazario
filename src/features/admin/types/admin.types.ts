@@ -192,7 +192,17 @@ export interface AdminOrder {
   currency_iso: string
   total_amount: number
   platform_fee_amount: number
-  items: Array<{ id: number; title: string | null; quantity: number; gross_amount: number; status: string | null }>
+  items: Array<{
+    id: number
+    title: string | null
+    kind: 'product' | 'service' | 'other'
+    quantity: number
+    gross_amount: number
+    status: string | null
+    // A paid product whose earnings have not been transferred to the seller yet.
+    refundable: boolean
+    paid_out: boolean
+  }>
   buyer: { id: number; name: string; email: string } | null
   placed_at: string | null
   paid_at: string | null

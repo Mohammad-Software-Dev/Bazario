@@ -961,6 +961,11 @@ const ar = {
       empty: 'لا توجد طلبات تطابق هذا الفلتر.',
       reference: 'الطلب #{{id}}',
       platformFee: 'رسوم المنصة: {{amount}}',
+      refund: 'استرداد',
+      refundTitle: 'استرداد العنصر',
+      refundDescription: 'يُعاد {{amount}} مقابل "{{name}}" إلى المشتري عبر Stripe ويُخصم من أرباح البائع المعلقة.',
+      refunded: 'جارٍ استرداد {{amount}}.',
+      paidOutHint: 'تم الدفع للبائع مسبقاً؛ يجب الاسترداد يدوياً عبر Stripe.',
     },
     bookings: {
       title: 'الحجوزات',

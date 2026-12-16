@@ -2,15 +2,26 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { PaginationControls } from '@/components/shared/pagination-controls'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { adminSelectClassName, SearchBar, StatusPill } from '@/features/admin/components/admin-filters'
 import { AdminPageHeader } from '@/features/admin/components/admin-page-header'
 import { AdminQueryState } from '@/features/admin/components/admin-query-state'
-import { useAdminOrdersQuery } from '@/features/admin/hooks/use-admin-operations'
+import { ReasonDialog } from '@/features/admin/components/reason-dialog'
+import { useAdminOrdersQuery, useRefundOrderItemMutation } from '@/features/admin/hooks/use-admin-operations'
+import { useStaffArea } from '@/features/admin/lib/staff-area'
 import { orderStatusTone } from '@/features/admin/lib/status-tone'
+import type { AdminOrder } from '@/features/admin/types/admin.types'
+import { getApiErrorMessage } from '@/lib/api/api-error'
 import { formatDateTime, formatMinorMoney } from '@/lib/i18n/format'
 
 const orderStatuses = ['requires_payment', 'paid', 'partially_refunded', 'refunded', 'cancelled'] as const
+
+interface PendingRefund {
+  orderId: number
+  item: AdminOrder['items'][number]
+  currency: string
+}
 
 export function AdminOrdersPage() {
   const { t, i18n } = useTranslation()
@@ -19,6 +30,32 @@ export function AdminOrdersPage() {
   const [page, setPage] = useState(1)
   const ordersQuery = useAdminOrdersQuery({ status, search, page })
   const orders = ordersQuery.data?.data ?? []
+  const { area } = useStaffArea()
+  // Refunds move money, which stays with admins.
+  const canRefund = area === 'admin'
+  const refundMutation = useRefundOrderItemMutation()
+  const [itemToRefund, setItemToRefund] = useState<PendingRefund | null>(null)
+  const [refundNotice, setRefundNotice] = useState<string | null>(null)
+
+  async function handleRefund(reason: string) {
+    if (!itemToRefund) return
+
+    try {
+      const result = await refundMutation.mutateAsync({
+        orderId: itemToRefund.orderId,
+        itemId: itemToRefund.item.id,
+        reason,
+      })
+      setItemToRefund(null)
+      setRefundNotice(
+        t('admin.orders.refunded', {
+          amount: formatMinorMoney(result.refund.amount, result.refund.currency_iso, i18n.language),
+        }),
+      )
+    } catch {
+      // The error is rendered inside the dialog.
+    }
+  }
 
   return (
     <div>
@@ -52,6 +89,8 @@ export function AdminOrdersPage() {
         </SearchBar>
       </div>
 
+      {refundNotice ? <p className="mb-4 text-sm text-primary">{refundNotice}</p> : null}
+
       <AdminQueryState
         isLoading={ordersQuery.isLoading}
         error={ordersQuery.error}
@@ -79,11 +118,34 @@ export function AdminOrdersPage() {
                   {order.buyer ? `${order.buyer.name} · ${order.buyer.email}` : '–'} ·{' '}
                   {formatDateTime(order.placed_at ?? order.created_at, { dateStyle: 'medium', timeStyle: 'short' })}
                 </p>
-                <ul className="text-sm text-foreground">
+                <ul className="space-y-1 text-sm text-foreground">
                   {order.items.map((item) => (
-                    <li key={item.id}>
-                      {item.quantity}× {item.title ?? '–'} ·{' '}
-                      {formatMinorMoney(item.gross_amount, order.currency_iso, i18n.language)}
+                    <li key={item.id} className="flex flex-wrap items-center gap-2">
+                      <span>
+                        {item.quantity}× {item.title ?? '–'} ·{' '}
+                        {formatMinorMoney(item.gross_amount, order.currency_iso, i18n.language)}
+                      </span>
+                      {item.status === 'refunded' ? (
+                        <StatusPill tone="danger">{t('statuses.refunded')}</StatusPill>
+                      ) : null}
+                      {canRefund && item.refundable ? (
+                        <Button
+                          type="button"
+                          size="xs"
+                          variant="outline"
+                          className="text-destructive"
+                          onClick={() => {
+                            refundMutation.reset()
+                            setRefundNotice(null)
+                            setItemToRefund({ orderId: order.id, item, currency: order.currency_iso })
+                          }}
+                        >
+                          {t('admin.orders.refund')}
+                        </Button>
+                      ) : null}
+                      {canRefund && item.kind === 'product' && item.paid_out && item.status !== 'refunded' ? (
+                        <span className="text-xs text-muted-foreground">{t('admin.orders.paidOutHint')}</span>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
@@ -102,6 +164,27 @@ export function AdminOrdersPage() {
           />
         </div>
       ) : null}
+
+      <ReasonDialog
+        open={itemToRefund !== null}
+        onOpenChange={(open) => {
+          if (!open) setItemToRefund(null)
+        }}
+        title={t('admin.orders.refundTitle')}
+        description={
+          itemToRefund
+            ? t('admin.orders.refundDescription', {
+                name: itemToRefund.item.title ?? '',
+                amount: formatMinorMoney(itemToRefund.item.gross_amount, itemToRefund.currency, i18n.language),
+              })
+            : ''
+        }
+        confirmLabel={t('admin.orders.refund')}
+        onConfirm={handleRefund}
+        reasonRequired
+        isPending={refundMutation.isPending}
+        errorMessage={refundMutation.isError ? getApiErrorMessage(refundMutation.error, t('admin.review.error')) : null}
+      />
     </div>
   )
 }

@@ -7,6 +7,7 @@ import { StaffAreaContext, staffAreas, type StaffArea } from '@/features/admin/l
 import { AdminBookingsPage } from '@/features/admin/pages/admin-bookings-page'
 import { AdminCatalogPage } from '@/features/admin/pages/admin-catalog-page'
 import { AdminCategoriesPage } from '@/features/admin/pages/admin-categories-page'
+import { AdminOrdersPage } from '@/features/admin/pages/admin-orders-page'
 import { AdminShopsPage } from '@/features/admin/pages/admin-shops-page'
 import { renderWithProviders } from '@/test/render-with-providers'
 
@@ -23,6 +24,8 @@ const api = vi.hoisted(() => ({
   deleteAdminCategory: vi.fn(),
   getAdminBookings: vi.fn(),
   cancelAdminBooking: vi.fn(),
+  getAdminOrders: vi.fn(),
+  refundOrderItem: vi.fn(),
 }))
 
 vi.mock('@/features/admin/api/admin-operations-api', () => api)
@@ -169,6 +172,39 @@ describe('admin operations pages', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Cancel & refund' }))
 
     await waitFor(() => expect(api.cancelAdminBooking).toHaveBeenCalledWith(11, 'Provider no-show'))
+    expect(await screen.findByText(/is being refunded/)).toBeInTheDocument()
+  })
+
+  it('refunds a product with a required reason', async () => {
+    const user = userEvent.setup()
+    api.getAdminOrders.mockResolvedValue(
+      page([
+        {
+          id: 4,
+          status: 'paid',
+          currency_iso: 'EUR',
+          total_amount: 2000,
+          platform_fee_amount: 200,
+          items: [
+            { id: 9, title: 'Blue lamp', kind: 'product', quantity: 1, gross_amount: 2000, status: 'paid', refundable: true, paid_out: false },
+          ],
+          buyer: { id: 3, name: 'Lina', email: 'lina@example.com' },
+          placed_at: '2026-12-10T10:00:00Z',
+          paid_at: '2026-12-10T10:00:00Z',
+          created_at: '2026-12-10T10:00:00Z',
+        },
+      ]),
+    )
+    api.refundOrderItem.mockResolvedValue({ order_status: 'refunded', refund: { amount: 2000, currency_iso: 'EUR', status: 'succeeded' } })
+
+    renderInArea(<AdminOrdersPage />)
+
+    await user.click(await screen.findByRole('button', { name: 'Refund' }))
+    const dialog = await screen.findByRole('dialog')
+    await user.type(within(dialog).getByLabelText('Reason'), 'Arrived broken')
+    await user.click(within(dialog).getByRole('button', { name: 'Refund' }))
+
+    await waitFor(() => expect(api.refundOrderItem).toHaveBeenCalledWith(4, 9, 'Arrived broken'))
     expect(await screen.findByText(/is being refunded/)).toBeInTheDocument()
   })
 })
