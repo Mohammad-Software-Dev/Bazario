@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
+import { HiddenByAdminNotice } from '@/components/shared/hidden-by-admin-notice'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { ServiceListItem } from '@/features/services/types/service.types'
@@ -53,6 +54,7 @@ export function ProviderServiceCard({ service, onDelete }: ProviderServiceCardPr
       </CardHeader>
 
       <CardContent className="space-y-3 px-4 pt-3 pb-4 text-sm">
+        <HiddenByAdminNotice hiddenAt={service.hidden_at} reason={service.hidden_reason} />
         <div className="grid gap-2 text-muted-foreground">
           <div className="flex items-center justify-between gap-3">
             <span>{t('details.category')}</span>

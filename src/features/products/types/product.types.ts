@@ -40,6 +40,9 @@ export interface ProductSeller {
 
 export interface ProductListItem {
   id: number
+  // Set when an admin took the product off the marketplace.
+  hidden_at?: string | null
+  hidden_reason?: string | null
   name: LocalizedValue
   description: LocalizedValue
   name_translations?: LocalizedTextFields | null

@@ -39,6 +39,9 @@ export interface ServiceProviderProfile {
 
 export interface ServiceListItem {
   id: number
+  // Set when an admin took the service off the marketplace.
+  hidden_at?: string | null
+  hidden_reason?: string | null
   title: LocalizedValue
   description: LocalizedValue
   title_translations?: LocalizedTextFields | null
