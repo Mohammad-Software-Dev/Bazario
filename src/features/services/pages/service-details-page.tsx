@@ -4,6 +4,10 @@ import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactUserButton } from "@/features/chat/components/contact-user-button";
+import { FavoriteButton } from "@/features/engagement/components/favorite-button";
+import { RatingBadge } from "@/features/engagement/components/rating-stars";
+import { ReportButton } from "@/features/engagement/components/report-button";
+import { ReviewsSection } from "@/features/engagement/components/reviews-section";
 import { ServiceBookingCard } from "@/features/services/components/service-booking-card";
 import { useServiceQuery } from "@/features/services/hooks/use-service-query";
 import { resolveMediaUrl } from "@/lib/api/asset-url";
@@ -116,10 +120,15 @@ export function ServiceDetailsPage() {
           <h1 className="font-heading text-3xl font-semibold text-foreground md:text-4xl">
             {serviceTitle}
           </h1>
+          <RatingBadge average={service.rating_average} count={service.rating_count} />
         </div>
-        <Button asChild variant="outline">
-          <Link to="/services">{t("common.backToServices")}</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <FavoriteButton type="service" id={service.id} className="border border-border/70" />
+          <ReportButton type="service" id={service.id} />
+          <Button asChild variant="outline">
+            <Link to="/services">{t("common.backToServices")}</Link>
+          </Button>
+        </div>
       </div>
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
@@ -223,6 +232,8 @@ export function ServiceDetailsPage() {
           </Card>
         </div>
       </div>
+
+      <ReviewsSection type="service" id={service.id} />
     </div>
   );
 }

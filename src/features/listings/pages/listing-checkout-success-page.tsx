@@ -18,17 +18,18 @@ export function ListingCheckoutSuccessPage() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const queryClient = useQueryClient()
-  const [isLoading, setIsLoading] = useState(true)
+  const [isReconciling, setIsReconciling] = useState(true)
   const [isPaid, setIsPaid] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [reconcileError, setReconcileError] = useState<string | null>(null)
 
   const listingId = parseListingId(searchParams.get('listing_id'))
   const sessionId = searchParams.get('session_id')
+  const hasCheckoutReturn = Boolean(listingId && sessionId)
+  const isLoading = hasCheckoutReturn && isReconciling
+  const errorMessage = hasCheckoutReturn ? reconcileError : t('listings.invalidCheckoutReturn')
 
   useEffect(() => {
     if (!listingId || !sessionId) {
-      setIsLoading(false)
-      setErrorMessage(t('listings.invalidCheckoutReturn'))
       return
     }
 
@@ -57,10 +58,10 @@ export function ListingCheckoutSuccessPage() {
           return
         }
 
-        setErrorMessage(getApiErrorMessage(error, t('listings.checkoutSuccessError')))
+        setReconcileError(getApiErrorMessage(error, t('listings.checkoutSuccessError')))
       } finally {
         if (isMounted) {
-          setIsLoading(false)
+          setIsReconciling(false)
         }
       }
     }

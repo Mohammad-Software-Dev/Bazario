@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useMemo } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -56,7 +56,7 @@ export function AdForm({
   const { t, i18n } = useTranslation()
   const {
     register,
-    watch,
+    control,
     handleSubmit,
     setError,
     setValue,
@@ -73,9 +73,9 @@ export function AdForm({
     },
   })
 
-  const selectedType = watch('adable_type')
-  const selectedTier = watch('tier')
-  const selectedDuration = watch('duration_days')
+  const selectedType = useWatch({ control, name: 'adable_type' })
+  const selectedTier = useWatch({ control, name: 'tier' })
+  const selectedDuration = useWatch({ control, name: 'duration_days' })
   const selectedPosition = useMemo(
     () => getPositionByTier(positions, selectedTier),
     [positions, selectedTier],

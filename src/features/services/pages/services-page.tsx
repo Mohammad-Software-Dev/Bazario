@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
 import { PaginationControls } from '@/components/shared/pagination-controls'
+import { CatalogSearchBar } from '@/features/engagement/components/catalog-search-bar'
+import { readCatalogSearch, withCatalogSearch } from '@/features/engagement/lib/catalog-search'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { CategoryFilter } from '@/features/categories/components/category-filter'
 import { useCategoriesQuery } from '@/features/categories/hooks/use-categories-query'
@@ -61,20 +63,26 @@ export function ServicesPage() {
   const categoryId = useMemo(() => parseCategoryId(searchParams.get('category')), [searchParams])
 
   const categoriesQuery = useCategoriesQuery('service')
-  const servicesQuery = useServicesQuery({ page, perPage: 8, categoryId })
+  const catalogSearch = useMemo(() => readCatalogSearch(searchParams), [searchParams])
+  const servicesQuery = useServicesQuery({ page, perPage: 8, categoryId, search: catalogSearch })
 
   const result = servicesQuery.data?.result
   const services = result?.data ?? []
 
   function updateSearchParams(nextPage: number, nextCategoryId?: number) {
-    const nextParams = new URLSearchParams()
+    // Keeps the search filters while paging or switching categories.
+    const nextParams = new URLSearchParams(searchParams)
 
     if (nextPage > 1) {
       nextParams.set('page', String(nextPage))
+    } else {
+      nextParams.delete('page')
     }
 
     if (nextCategoryId) {
       nextParams.set('category', String(nextCategoryId))
+    } else {
+      nextParams.delete('category')
     }
 
     setSearchParams(nextParams)
@@ -95,6 +103,12 @@ export function ServicesPage() {
         <h1 className="font-heading text-3xl font-semibold text-foreground md:text-4xl">
           {t('common.services')}
         </h1>
+        <CatalogSearchBar
+          key={searchParams.toString()}
+          value={catalogSearch}
+          placeholder={t('catalog.searchServices')}
+          onChange={(search) => setSearchParams(withCatalogSearch(searchParams, search))}
+        />
       </section>
 
       <section className="space-y-3">

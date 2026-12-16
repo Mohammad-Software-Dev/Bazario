@@ -4,6 +4,10 @@ import { Link, useParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactUserButton } from "@/features/chat/components/contact-user-button";
+import { FavoriteButton } from "@/features/engagement/components/favorite-button";
+import { RatingBadge } from "@/features/engagement/components/rating-stars";
+import { ReportButton } from "@/features/engagement/components/report-button";
+import { ReviewsSection } from "@/features/engagement/components/reviews-section";
 import { ProductPurchaseCard } from "@/features/products/components/product-purchase-card";
 import { useProductQuery } from "@/features/products/hooks/use-product-query";
 import { resolveMediaUrl } from "@/lib/api/asset-url";
@@ -116,10 +120,15 @@ export function ProductDetailsPage() {
           <h1 className="font-heading text-3xl font-semibold text-foreground md:text-4xl">
             {productName}
           </h1>
+          <RatingBadge average={product.rating_average} count={product.rating_count} />
         </div>
-        <Button asChild variant="outline">
-          <Link to="/products">{t("common.backToProducts")}</Link>
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <FavoriteButton type="product" id={product.id} className="border border-border/70" />
+          <ReportButton type="product" id={product.id} />
+          <Button asChild variant="outline">
+            <Link to="/products">{t("common.backToProducts")}</Link>
+          </Button>
+        </div>
       </div>
 
       <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)]">
@@ -223,6 +232,8 @@ export function ProductDetailsPage() {
           </Card>
         </div>
       </div>
+
+      <ReviewsSection type="product" id={product.id} />
     </div>
   );
 }

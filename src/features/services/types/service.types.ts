@@ -39,6 +39,12 @@ export interface ServiceProviderProfile {
 
 export interface ServiceListItem {
   id: number
+  // Average of the visible reviews; null before the first one.
+  rating_average?: number | string | null
+  rating_count?: number
+  // Set when an admin took the service off the marketplace.
+  hidden_at?: string | null
+  hidden_reason?: string | null
   title: LocalizedValue
   description: LocalizedValue
   title_translations?: LocalizedTextFields | null

@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router-dom'
 
 import { ProtectedRoute } from '@/app/router/protected-route'
+import { adminRoutes } from '@/features/admin/admin-routes'
 import type { Role } from '@/features/auth/types/auth.types'
 import { HomePage } from '@/features/home/pages/home-page'
 import { MainLayout } from '@/layouts/main-layout'
@@ -44,6 +45,7 @@ function lazyProtectedPage(
 }
 
 export const lazyRoutes: RouteObject[] = [
+  ...adminRoutes,
   {
     path: '/',
     element: <MainLayout />,
@@ -141,6 +143,10 @@ export const lazyRoutes: RouteObject[] = [
       {
         path: 'account/orders',
         ...lazyProtectedPage(() => import('@/features/orders/pages/orders-page'), 'OrdersPage'),
+      },
+      {
+        path: 'account/favorites',
+        ...lazyProtectedPage(() => import('@/features/engagement/pages/favorites-page'), 'FavoritesPage'),
       },
       {
         path: 'account/orders/:orderId',

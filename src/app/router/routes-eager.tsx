@@ -1,6 +1,7 @@
 import type { RouteObject } from 'react-router-dom'
 
 import { ProtectedRoute } from '@/app/router/protected-route'
+import { adminRoutes } from '@/features/admin/admin-routes'
 import { AccountPage } from '@/features/account/pages/account-page'
 import { ChangePasswordPage } from '@/features/account/pages/change-password-page'
 import { EditProfilePage } from '@/features/account/pages/edit-profile-page'
@@ -18,6 +19,7 @@ import { CartPage } from '@/features/cart/pages/cart-page'
 import { ChatPage } from '@/features/chat/pages/chat-page'
 import { ConnectAccountPage } from '@/features/connect/pages/connect-account-page'
 import { EarningsPage } from '@/features/earnings/pages/earnings-page'
+import { FavoritesPage } from '@/features/engagement/pages/favorites-page'
 import { HomePage } from '@/features/home/pages/home-page'
 import { NotFoundPage } from '@/features/home/pages/not-found-page'
 import { BookingReschedulePage } from '@/features/orders/pages/booking-reschedule-page'
@@ -47,6 +49,7 @@ import { ServicesPage } from '@/features/services/pages/services-page'
 import { MainLayout } from '@/layouts/main-layout'
 
 export const eagerRoutes: RouteObject[] = [
+  ...adminRoutes,
   {
     path: '/',
     element: <MainLayout />,
@@ -129,6 +132,14 @@ export const eagerRoutes: RouteObject[] = [
         element: (
           <ProtectedRoute>
             <OrdersPage />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'account/favorites',
+        element: (
+          <ProtectedRoute>
+            <FavoritesPage />
           </ProtectedRoute>
         ),
       },

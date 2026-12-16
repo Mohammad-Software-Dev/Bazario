@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { FavoriteButton } from "@/features/engagement/components/favorite-button";
+import { RatingBadge } from "@/features/engagement/components/rating-stars";
 import type { ServiceListItem } from "@/features/services/types/service.types";
 import { resolveMediaUrl } from "@/lib/api/asset-url";
 import { formatMoney } from "@/lib/i18n/format";
@@ -35,7 +37,8 @@ export function ServicePreviewCard({ service }: ServicePreviewCardProps) {
       aria-label={t("catalog.openServiceDetails", { name: serviceTitle })}
     >
       <Card className="flex h-full flex-col overflow-hidden border-0 bg-transparent py-0 shadow-none">
-        <div className="aspect-[4/3] w-full overflow-hidden bg-muted">
+        <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
+          <FavoriteButton type="service" id={service.id} className="absolute end-2 top-2 z-10" />
           {imageUrl ? (
             <img
               src={imageUrl}
@@ -71,8 +74,11 @@ export function ServicePreviewCard({ service }: ServicePreviewCardProps) {
             </p>
 
             <div className="mt-auto flex  items-center justify-between gap-3">
-              <span className="inline-flex items-center rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
-                {categoryName}
+              <span className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center rounded-full bg-muted px-2 py-1 text-xs font-medium text-muted-foreground">
+                  {categoryName}
+                </span>
+                <RatingBadge average={service.rating_average} count={service.rating_count} />
               </span>
               <span className="text-lg font-semibold text-foreground">
                 {formatMoney(service.price)}

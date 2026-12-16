@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useLoginMutation } from '@/features/auth/hooks/use-login-mutation'
+import { hasStaffRole } from '@/features/auth/lib/staff-roles'
 import { loginSchema, type LoginSchema } from '@/features/auth/schemas/login-schema'
 import { getApiErrorMessage, getApiFieldErrors } from '@/lib/api/api-error'
 import { useAuth } from '@/lib/auth/use-auth'
@@ -41,7 +42,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
     try {
       const response = await loginMutation.mutateAsync(values)
 
-      if (response.result.roles.includes('admin')) {
+      if (hasStaffRole(response.result.roles)) {
         setServerError(t('auth.adminMarketplaceBlocked'))
         return
       }
@@ -92,7 +93,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       </Button>
 
       <button
-        className="text-sm font-medium text-foreground underline underline-offset-4"
+        className="text-sm font-medium text-foreground underline underline-offset-4 cursor-pointer transition-colors hover:text-primary hover:decoration-2"
         type="button"
         onClick={() => {
           onSuccess?.()
@@ -105,7 +106,7 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
       <p className="text-sm text-muted-foreground">
         {t('auth.dontHaveAccount')}{' '}
         <button
-          className="font-medium text-foreground underline underline-offset-4"
+          className="font-medium text-foreground underline underline-offset-4 cursor-pointer transition-colors hover:text-primary hover:decoration-2"
           type="button"
           onClick={() => {
             onSuccess?.()
@@ -115,6 +116,28 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
           {t('auth.registerLink')}
         </button>
       </p>
+
+      <button
+        className="block text-sm font-medium text-foreground underline underline-offset-4 cursor-pointer transition-colors hover:text-primary hover:decoration-2"
+        type="button"
+        onClick={() => {
+          onSuccess?.()
+          navigate('/admin/login')
+        }}
+      >
+        {t('auth.signInAsAdmin')}
+      </button>
+
+      <button
+        className="block text-sm font-medium text-foreground underline underline-offset-4 cursor-pointer transition-colors hover:text-primary hover:decoration-2"
+        type="button"
+        onClick={() => {
+          onSuccess?.()
+          navigate('/moderator/login')
+        }}
+      >
+        {t('auth.signInAsModerator')}
+      </button>
     </form>
   )
 }

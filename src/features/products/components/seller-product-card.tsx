@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
+import { HiddenByAdminNotice } from '@/components/shared/hidden-by-admin-notice'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { ProductListItem } from '@/features/products/types/product.types'
@@ -44,6 +45,7 @@ export function SellerProductCard({ product, onDelete }: SellerProductCardProps)
       </CardHeader>
 
       <CardContent className="space-y-3 px-4 pt-3 pb-4 text-sm">
+        <HiddenByAdminNotice hiddenAt={product.hidden_at} reason={product.hidden_reason} />
         <div className="grid gap-2 text-muted-foreground">
           <div className="flex items-center justify-between gap-3">
             <span>{t('details.category')}</span>

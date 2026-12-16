@@ -3,8 +3,6 @@ import Pusher, { type Channel } from 'pusher-js'
 import { getAuthToken } from '@/lib/auth/auth-storage'
 import { resolveApiBaseUrl } from '@/lib/api/http-client'
 
-let client: Pusher | null = null
-
 function getPusherConfig() {
   const key = import.meta.env.VITE_PUSHER_KEY ?? '886ffa931b99f50946be'
   const cluster = import.meta.env.VITE_PUSHER_CLUSTER ?? 'mt1'
@@ -21,59 +19,67 @@ function getBroadcastAuthEndpoint() {
   return `${baseUrl}/broadcasting/auth`
 }
 
-export function getPusherClient() {
-  const token = getAuthToken()
-  const config = getPusherConfig()
+export interface RealtimeConnection {
+  subscribe: (name: string, onSubscribed?: (channel: Channel) => void) => Channel | null
+  unsubscribe: (name: string) => void
+  destroy: () => void
+}
 
-  if (!token || !config) {
-    return null
-  }
+// One Pusher connection per sign-in: the marketplace and the staff
+// dashboard each authorize private channels with their own token.
+export function createRealtimeConnection(getToken: () => string | null): RealtimeConnection {
+  let client: Pusher | null = null
 
-  if (client) {
+  function getClient() {
+    const token = getToken()
+    const config = getPusherConfig()
+
+    if (!token || !config) {
+      return null
+    }
+
+    if (client) {
+      return client
+    }
+
+    client = new Pusher(config.key, {
+      cluster: config.cluster,
+      authEndpoint: getBroadcastAuthEndpoint(),
+      auth: {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    })
+
     return client
   }
 
-  client = new Pusher(config.key, {
-    cluster: config.cluster,
-    authEndpoint: getBroadcastAuthEndpoint(),
-    auth: {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+  return {
+    subscribe(name, onSubscribed) {
+      const pusher = getClient()
+
+      if (!pusher) {
+        return null
+      }
+
+      const channel = pusher.subscribe(name)
+      onSubscribed?.(channel)
+
+      return channel
     },
-  })
-
-  return client
-}
-
-export function destroyPusherClient() {
-  if (!client) {
-    return
+    unsubscribe(name) {
+      client?.unsubscribe(name)
+    },
+    destroy() {
+      client?.disconnect()
+      client = null
+    },
   }
-
-  client.disconnect()
-  client = null
 }
 
-export function subscribePrivateChannel(name: string, onSubscribed?: (channel: Channel) => void) {
-  const pusher = getPusherClient()
+const marketplaceConnection = createRealtimeConnection(getAuthToken)
 
-  if (!pusher) {
-    return null
-  }
-
-  const channel = pusher.subscribe(name)
-  onSubscribed?.(channel)
-
-  return channel
-}
-
-export function unsubscribePrivateChannel(name: string) {
-  const pusher = getPusherClient()
-
-  if (!pusher) {
-    return
-  }
-
-  pusher.unsubscribe(name)
-}
+export const subscribePrivateChannel = marketplaceConnection.subscribe
+export const unsubscribePrivateChannel = marketplaceConnection.unsubscribe
+export const destroyPusherClient = marketplaceConnection.destroy

@@ -107,18 +107,32 @@ describe('LoginForm', () => {
     expect(onSuccess).toHaveBeenCalledTimes(1)
   })
 
-  it('blocks admin login without storing session', async () => {
+  it.each(['admin', 'moderator'] as const)('blocks %s login without storing session', async (role) => {
     const user = userEvent.setup()
-    mutateAsyncMock.mockResolvedValue(buildLoginResponse(['admin']))
+    mutateAsyncMock.mockResolvedValue(buildLoginResponse([role]))
 
     renderWithProviders(<LoginForm />)
 
-    await user.type(screen.getByLabelText('Email'), 'admin@example.com')
+    await user.type(screen.getByLabelText('Email'), `${role}@example.com`)
     await user.type(screen.getByLabelText('Password'), 'secret123')
     await user.click(screen.getByRole('button', { name: 'Login' }))
 
-    expect(await screen.findByText('Admin accounts must sign in through the backend dashboard only.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Admin and moderator accounts must sign in through their own dashboard.'),
+    ).toBeInTheDocument()
     expect(setSessionMock).not.toHaveBeenCalled()
+  })
+
+  it('navigates to the moderator login when the moderator link is clicked', async () => {
+    const user = userEvent.setup()
+    const onSuccess = vi.fn()
+
+    renderWithProviders(<LoginForm onSuccess={onSuccess} />)
+
+    await user.click(screen.getByRole('button', { name: 'Sign in as moderator' }))
+
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+    expect(navigateMock).toHaveBeenCalledWith('/moderator/login')
   })
 
   it('shows api field errors for email and password', async () => {
@@ -176,5 +190,17 @@ describe('LoginForm', () => {
 
     expect(onSuccess).toHaveBeenCalledTimes(1)
     expect(navigateMock).toHaveBeenCalledWith('/register')
+  })
+
+  it('navigates to the admin login when the admin link is clicked', async () => {
+    const user = userEvent.setup()
+    const onSuccess = vi.fn()
+
+    renderWithProviders(<LoginForm onSuccess={onSuccess} />)
+
+    await user.click(screen.getByRole('button', { name: 'Sign in as admin' }))
+
+    expect(onSuccess).toHaveBeenCalledTimes(1)
+    expect(navigateMock).toHaveBeenCalledWith('/admin/login')
   })
 })

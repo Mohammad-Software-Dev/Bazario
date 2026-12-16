@@ -1,6 +1,9 @@
 import type { ApiSuccessResponse } from '@/lib/api/api-error'
 import { httpClient } from '@/lib/api/http-client'
 
+import { catalogSearchParams } from '@/features/engagement/lib/catalog-search'
+import type { CatalogSearch } from '@/features/engagement/types/engagement.types'
+
 import { serviceEndpoints } from '@/features/services/api/service-endpoints'
 import type { ServiceFormValues } from '@/features/services/schemas/service-form-schema'
 import type {
@@ -13,6 +16,7 @@ import type {
 
 interface GetServicesParams {
   categoryId?: number
+  search?: CatalogSearch
   page?: number
   perPage?: number
 }
@@ -80,6 +84,7 @@ function buildServiceFormData(payload: ServiceFormValues, methodOverride?: 'PUT'
 export async function getServices(params: GetServicesParams = {}) {
   const response = await httpClient.get<ApiSuccessResponse<ServicesResult>>(serviceEndpoints.list, {
     params: {
+      ...(params.search ? catalogSearchParams(params.search) : {}),
       category_id: params.categoryId,
       page: params.page,
       per_page: params.perPage,

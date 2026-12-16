@@ -11,11 +11,16 @@ import type { ChatConversationListItem } from '@/features/chat/types/chat.types'
 interface ChatConversationListProps {
   conversations: ChatConversationListItem[]
   activeConversationId: number | null
+  // The staff dashboard reuses this list under its own chat route.
+  getConversationHref?: (conversationId: number) => string
+  emptyText?: string
 }
 
 export function ChatConversationList({
   conversations,
   activeConversationId,
+  getConversationHref = (conversationId) => `/chat/${conversationId}`,
+  emptyText,
 }: ChatConversationListProps) {
   const { t } = useTranslation()
   const { isRtl } = useAppLanguage()
@@ -35,7 +40,7 @@ export function ChatConversationList({
             return (
               <Link
                 key={conversation.id}
-                to={`/chat/${conversation.id}`}
+                to={getConversationHref(conversation.id)}
                 className={cn(
                   'block rounded-xl border px-4 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                   isActive
@@ -86,7 +91,7 @@ export function ChatConversationList({
           })
         ) : (
           <div className="rounded-xl border border-dashed px-4 py-6 text-sm text-muted-foreground">
-            {t('chat.noConversations')}
+            {emptyText ?? t('chat.noConversations')}
           </div>
         )}
       </CardContent>

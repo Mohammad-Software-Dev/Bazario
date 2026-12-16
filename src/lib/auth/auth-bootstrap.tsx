@@ -1,6 +1,7 @@
 import { useEffect, type PropsWithChildren } from 'react'
 
 import { useMeQuery } from '@/features/account/hooks/use-me-query'
+import { hasStaffRole } from '@/features/auth/lib/staff-roles'
 import { useAuthStore } from '@/stores/auth-store'
 import { useCartStore } from '@/stores/cart-store'
 
@@ -43,7 +44,7 @@ export function AuthBootstrap({ children }: PropsWithChildren) {
       return
     }
 
-    if (verifiedUser.roles?.includes('admin')) {
+    if (hasStaffRole(verifiedUser.roles)) {
       clearSession()
       return
     }

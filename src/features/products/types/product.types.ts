@@ -40,6 +40,12 @@ export interface ProductSeller {
 
 export interface ProductListItem {
   id: number
+  // Average of the visible reviews; null before the first one.
+  rating_average?: number | string | null
+  rating_count?: number
+  // Set when an admin took the product off the marketplace.
+  hidden_at?: string | null
+  hidden_reason?: string | null
   name: LocalizedValue
   description: LocalizedValue
   name_translations?: LocalizedTextFields | null
