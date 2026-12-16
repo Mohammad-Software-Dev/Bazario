@@ -21,7 +21,8 @@ export function SponsoredAdsCarousel({
   variant = "default",
   itemClassName = "basis-[86%] md:basis-[46%]",
 }: SponsoredAdsCarouselProps) {
-  const autoplay = React.useRef(
+  // Created once and kept across renders; a ref may not be read while rendering.
+  const [autoplay] = React.useState(() =>
     Autoplay({
       delay: 4500,
       stopOnInteraction: false,
@@ -32,7 +33,7 @@ export function SponsoredAdsCarousel({
   return (
     <Carousel
       opts={{ align: "start", loop: ads.length > 1 }}
-      plugins={ads.length > 1 ? [autoplay.current] : []}
+      plugins={ads.length > 1 ? [autoplay] : []}
       className="w-full"
     >
       <CarouselContent className="items-stretch">

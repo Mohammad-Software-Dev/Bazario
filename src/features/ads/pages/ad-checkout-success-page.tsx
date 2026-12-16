@@ -18,17 +18,18 @@ export function AdCheckoutSuccessPage() {
   const { t } = useTranslation()
   const [searchParams] = useSearchParams()
   const queryClient = useQueryClient()
-  const [isLoading, setIsLoading] = useState(true)
+  const [isReconciling, setIsReconciling] = useState(true)
   const [isPaid, setIsPaid] = useState(false)
-  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [reconcileError, setReconcileError] = useState<string | null>(null)
 
   const adId = parseAdId(searchParams.get('ad_id'))
   const sessionId = searchParams.get('session_id')
+  const hasCheckoutReturn = Boolean(adId && sessionId)
+  const isLoading = hasCheckoutReturn && isReconciling
+  const errorMessage = hasCheckoutReturn ? reconcileError : t('ads.invalidCheckoutReturn')
 
   useEffect(() => {
     if (!adId || !sessionId) {
-      setIsLoading(false)
-      setErrorMessage(t('ads.invalidCheckoutReturn'))
       return
     }
 
@@ -50,10 +51,10 @@ export function AdCheckoutSuccessPage() {
           return
         }
 
-        setErrorMessage(getApiErrorMessage(error, t('ads.checkoutSuccessError')))
+        setReconcileError(getApiErrorMessage(error, t('ads.checkoutSuccessError')))
       } finally {
         if (isMounted) {
-          setIsLoading(false)
+          setIsReconciling(false)
         }
       }
     }

@@ -32,7 +32,8 @@ export function VerifyResetOtpForm() {
   const forgotPasswordMutation = useForgotPasswordMutation()
   const [serverError, setServerError] = useState<string | null>(null)
   const [resendError, setResendError] = useState<string | null>(null)
-  const [resetEmail, setResetEmail] = useState('')
+  // Read once on mount; without a stored email there is nothing to verify.
+  const [resetEmail] = useState(() => getPasswordResetEmail() ?? '')
   const [secondsUntilResend, setSecondsUntilResend] = useState(0)
   const {
     control,
@@ -47,15 +48,10 @@ export function VerifyResetOtpForm() {
   })
 
   useEffect(() => {
-    const email = getPasswordResetEmail()
-
-    if (email) {
-      setResetEmail(email)
-      return
+    if (!resetEmail) {
+      navigate('/forgot-password', { replace: true })
     }
-
-    navigate('/forgot-password', { replace: true })
-  }, [navigate])
+  }, [navigate, resetEmail])
 
   useEffect(() => {
     if (secondsUntilResend <= 0) {
