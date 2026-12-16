@@ -1078,6 +1078,13 @@ const de = {
       adminDescription: 'Melde dich mit einem Admin-Konto an, um die Plattform zu verwalten.',
       moderatorTitle: 'Moderator-Anmeldung',
       moderatorDescription: 'Melde dich mit einem Moderator-Konto an, um Anfragen und Inhalte zu prüfen.',
+      codeTitle: 'Prüfe dein E-Mail-Postfach',
+      codeDescription: 'Wir haben einen sechsstelligen Anmeldecode an {{email}} geschickt.',
+      codeLabel: 'Anmeldecode',
+      codeError: 'Der Code ist falsch oder abgelaufen.',
+      verify: 'Bestätigen und anmelden',
+      resend: 'Neuen Code senden',
+      back: 'Anderes Konto verwenden',
     },
     review: {
       approve: 'Genehmigen',

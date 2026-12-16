@@ -1,6 +1,7 @@
 export const adminEndpoints = {
   login: '/api/admin/login',
   logout: '/api/logout',
+  verifyStaffLogin: '/api/staff/login/verify',
   profile: '/api/admin/profile',
   updatePassword: '/api/update-password',
   upgradeRequests: '/api/admin/upgrade-requests',

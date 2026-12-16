@@ -9,6 +9,7 @@ import type {
   AdminUsersFilters,
   AdminUsersResponse,
   StaffRoleChoice,
+  StaffSessionResponse,
   PayAllResult,
   PayoutRecipient,
   PendingAdsResponse,
@@ -27,6 +28,12 @@ function toDecisionPath(decision: ReviewDecision) {
 
 export async function adminLogin(payload: LoginPayload, endpoint: string = adminEndpoints.login) {
   const response = await adminHttpClient.post<AdminLoginResponse>(endpoint, payload)
+
+  return response.data
+}
+
+export async function verifyStaffLogin(challenge: string, code: string) {
+  const response = await adminHttpClient.post<StaffSessionResponse>(adminEndpoints.verifyStaffLogin, { challenge, code })
 
   return response.data
 }

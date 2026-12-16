@@ -1078,6 +1078,13 @@ const en = {
       adminDescription: 'Sign in with an admin account to manage the platform.',
       moderatorTitle: 'Moderator sign in',
       moderatorDescription: 'Sign in with a moderator account to review requests and content.',
+      codeTitle: 'Check your email',
+      codeDescription: 'We sent a six-digit sign-in code to {{email}}.',
+      codeLabel: 'Sign-in code',
+      codeError: 'The code is wrong or has expired.',
+      verify: 'Confirm and sign in',
+      resend: 'Send a new code',
+      back: 'Use a different account',
     },
     review: {
       approve: 'Approve',

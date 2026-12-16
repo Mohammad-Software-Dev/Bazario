@@ -1072,6 +1072,13 @@ const ar = {
       adminDescription: 'سجّل الدخول بحساب مشرف لإدارة المنصة.',
       moderatorTitle: 'تسجيل دخول المراقب',
       moderatorDescription: 'سجّل الدخول بحساب مراقب لمراجعة الطلبات والمحتوى.',
+      codeTitle: 'تحقق من بريدك الإلكتروني',
+      codeDescription: 'أرسلنا رمز دخول من ستة أرقام إلى {{email}}.',
+      codeLabel: 'رمز الدخول',
+      codeError: 'الرمز غير صحيح أو منتهي الصلاحية.',
+      verify: 'تأكيد وتسجيل الدخول',
+      resend: 'إرسال رمز جديد',
+      back: 'استخدام حساب آخر',
     },
     review: {
       approve: 'موافقة',

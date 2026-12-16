@@ -7,7 +7,15 @@ import type { ListingRecord } from '@/features/listings/types/listing.types'
 
 export type ReviewDecision = 'approved' | 'rejected'
 
-export type AdminLoginResponse = ApiSuccessResponse<LoginResult>
+// Staff sign-ins answer either with a session or, when two-factor sign-in
+// is on, with a challenge to confirm with the emailed code.
+export interface StaffLoginChallenge {
+  two_factor_required: true
+  challenge: string
+}
+
+export type AdminLoginResponse = ApiSuccessResponse<LoginResult | StaffLoginChallenge>
+export type StaffSessionResponse = ApiSuccessResponse<LoginResult>
 
 export interface AdminProfile {
   id: number
